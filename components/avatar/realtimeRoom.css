@@ -4,6 +4,11 @@
 .kiwi-room { height: 100%; max-width: 1440px; margin: auto; padding: max(12px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); display: grid; grid-template-rows: auto minmax(0, 1fr) 52px; gap: 12px; text-align: center; }
 .kiwi-room p { margin: 0; }
 .kiwi-room-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 500; min-height: 32px; }
+.kiwi-school-logo { height: 60px; width: auto; order: 1; background: #fff; border-radius: 12px; padding: 4px 8px; }
+.kiwi-school-logo ~ .kiwi-status { order: 2; }
+.kiwi-room-header:has(.kiwi-school-logo) { display: grid; grid-template-columns: 1fr auto 1fr; }
+.kiwi-room-header:has(.kiwi-school-logo) > p:first-of-type { text-align: start; }
+.kiwi-room-header:has(.kiwi-school-logo) > .kiwi-status { justify-self: end; }
 .kiwi-status { display: flex; align-items: center; gap: 8px; font-size: 13px; }
 .kiwi-status > span { width: 8px; height: 8px; border-radius: 50%; background: #9c9bb2; flex-shrink: 0; }
 .kiwi-status[data-phase="listening"] > span { background: #38846f; box-shadow: 0 0 0 5px #d4e8df; }
@@ -41,7 +46,7 @@
 .kiwi-mic-control[aria-pressed="true"] { background: #f9dfe4; color: #98364a; border-color: #dba3b0; }
 .kiwi-controls .kiwi-end-control { color: #99314b; }
 @media (max-width: 700px) and (orientation: portrait) {
-  .kiwi-room { padding: max(10px, env(safe-area-inset-top)) 12px max(8px, env(safe-area-inset-bottom)); gap: 6px; grid-template-rows: 32px minmax(0, 1fr) 48px; }
+  .kiwi-room { padding: max(10px, env(safe-area-inset-top)) 12px max(8px, env(safe-area-inset-bottom)); gap: 6px; grid-template-rows: auto minmax(0, 1fr) 48px; }
   .kiwi-room-header { font-size: 11px; gap: 8px; }
   .kiwi-status { font-size: 11px; gap: 6px; }
   .kiwi-room-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 8px; }
@@ -60,7 +65,7 @@
   .kiwi-disclosure { font-size: 11px; }
 }
 @media (max-height: 560px) and (orientation: landscape) {
-  .kiwi-room { padding: 8px 16px; gap: 4px; grid-template-rows: 28px minmax(0, 1fr) 44px; }
+  .kiwi-room { padding: 8px 16px; gap: 4px; grid-template-rows: auto minmax(0, 1fr) 44px; }
   .kiwi-room-body { grid-template-columns: minmax(0, 1fr) minmax(250px, .9fr); gap: 12px; }
   .kiwi-stage { grid-template-rows: minmax(0, 1fr) 44px; }
   .kiwi-caption, .kiwi-choice > span { font-size: 13px; line-height: 1.3; }

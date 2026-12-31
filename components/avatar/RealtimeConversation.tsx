@@ -1,5 +1,6 @@
 import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { Mic, MicOff, PhoneOff } from 'lucide-react';
+import { AvatarBoundary } from './AvatarBoundary';
 import { ReplyIllustration } from './ReplyIllustration';
 import type { ReplyOption } from '../../services/live/replyOptions';
 import './realtimeRoom.css';
@@ -8,16 +9,11 @@ import { deliveryFromText, type Delivery } from './conversationMotion';
 import {
   KiwiRealtime,
   type RealtimeLanguage,
+  type KiwiGuide,
   type VoicePhase,
 } from '../../services/live/realtimeClient';
 
 const RobotAvatar = React.lazy(() => import('./RobotAvatar').then(m => ({ default: m.RobotAvatar })));
-
-class AvatarBoundary extends React.Component<{ children: React.ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() { return { failed: true }; }
-  render() { return this.state.failed ? <div className="kiwi-avatar-fallback" role="img" aria-label="Kiwi">🤖</div> : this.props.children; }
-}
 
 type UiCopy = {
   eyebrow: string;
@@ -152,7 +148,7 @@ const initialLanguage = (): RealtimeLanguage => {
   return 'he';
 };
 
-export default function RealtimeConversation() {
+export default function RealtimeConversation({ guide }: { guide?: KiwiGuide }) {
   const avatar = useRef<AvatarHandle>(null);
   const phaseRef = useRef<VoicePhase>('idle');
   const deliveryRef = useRef<Delivery>('calm');
@@ -204,7 +200,7 @@ export default function RealtimeConversation() {
       error: setError,
     });
     call.current = session;
-    void session.start(lang, avatar.current?.getLiveAudioSink?.() || null);
+    void session.start(lang, avatar.current?.getLiveAudioSink?.() || null, guide);
   };
 
   const chooseSuggestion = (suggestion: string) => {
@@ -228,6 +224,7 @@ export default function RealtimeConversation() {
   const hasChoices = active && suggestions.length > 0;
   return <section dir={rtl ? 'rtl' : 'ltr'} className="kiwi-room" data-active={active} data-choices={hasChoices}>
     <header className="kiwi-room-header">
+      {guide === 'track' && <img className="kiwi-school-logo" src="/track/school-logo.png" alt="עירוני א׳ חיפה" />}
       <p>{copy.eyebrow}</p>
       <p role="status" className="kiwi-status" data-phase={muted ? 'muted' : phase}>
         <span aria-hidden="true" />{muted ? copy.muted : copy.status[phase]}
@@ -238,7 +235,7 @@ export default function RealtimeConversation() {
         <div className="kiwi-avatar-space">
           <AvatarBoundary>
             <Suspense fallback={<div className="kiwi-avatar-fallback" aria-hidden="true">🤖</div>}>
-              <RobotAvatar expressive ref={avatar} height="100%" interactive />
+              <RobotAvatar expressive lively={guide === 'track'} ref={avatar} height="100%" interactive />
             </Suspense>
           </AvatarBoundary>
         </div>
@@ -259,7 +256,9 @@ export default function RealtimeConversation() {
         </> : !active ? <div className="kiwi-start-panel">
           {error && <>
             <p role="alert" className="kiwi-error">{errorText}</p>
-            <a className="kiwi-scripted-link" href="/#scripted">{copy.scripted}</a>
+            {guide === 'track'
+              ? <a className="kiwi-scripted-link" href="/#track">חזרה לשאלות על המסלול</a>
+              : <a className="kiwi-scripted-link" href="/#scripted">{copy.scripted}</a>}
           </>}
           <button type="button" onClick={start} className="kiwi-start"><Mic aria-hidden="true" size={22} />{copy.start}</button>
           <p className="kiwi-disclosure">{copy.disclosure}</p>

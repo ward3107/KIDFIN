@@ -64,6 +64,8 @@ export interface UseSpeechRecognition {
 
 export const useSpeechRecognition = (
   onResult?: (text: string) => void,
+  /** Fixed listening language; follows the app language when omitted. */
+  fixedLang?: string,
 ): UseSpeechRecognition => {
   const { i18n } = useTranslation();
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
@@ -83,7 +85,7 @@ export const useSpeechRecognition = (
     rec.continuous = false;
     rec.interimResults = false;
     rec.maxAlternatives = 1;
-    rec.lang = langToRecognition(i18n.language || 'he');
+    rec.lang = langToRecognition(fixedLang || i18n.language || 'he');
 
     rec.onresult = (e) => {
       const text = e.results?.[0]?.[0]?.transcript?.trim() ?? '';
@@ -108,7 +110,7 @@ export const useSpeechRecognition = (
       }
       recognitionRef.current = null;
     };
-  }, [i18n.language]);
+  }, [i18n.language, fixedLang]);
 
   const start = useCallback(() => {
     const rec = recognitionRef.current;

@@ -24,6 +24,7 @@ import type {
 import { sanitizeForSpeech, speechLang } from '../../utils/speechText';
 import { buildArmRig } from './armRig';
 import { blinkAmount, blinkDuration, buildFaceRig, browPose } from './faceRig';
+import { PresenterStage } from './PresenterStage';
 import { ExpressiveRobotModel } from './ExpressiveRobotModel';
 import type { ConversationPhase, Delivery } from './conversationMotion';
 
@@ -75,6 +76,8 @@ export interface AvatarMotionState {
 interface RobotAvatarProps {
   /** Render the new Blender-authored character used by the realtime demo. */
   expressive?: boolean;
+  /** Large presenter gestures (hands, body) with the expressive character. */
+  lively?: boolean;
   /** Height of the canvas box. Defaults to a comfortable portrait card. */
   height?: number | string;
   /** Allow click-drag orbiting (default true). */
@@ -293,7 +296,7 @@ const RobotModel: React.FC<{ motion: React.MutableRefObject<AvatarMotionState> }
 /* -------------------------------------------------------------------------- */
 
 export const RobotAvatar = forwardRef<AvatarHandle, RobotAvatarProps>(
-  ({ height = 420, interactive = true, className, expressive = false }, ref) => {
+  ({ height = 420, interactive = true, className, expressive = false, lively = false }, ref) => {
     const { i18n } = useTranslation();
 
     const motion = useRef<AvatarMotionState>({
@@ -671,7 +674,7 @@ export const RobotAvatar = forwardRef<AvatarHandle, RobotAvatarProps>(
           <directionalLight position={[0, 2, -5]} intensity={0.35} />
           <Suspense fallback={null}>
             {expressive
-              ? <ExpressiveRobotModel motion={motion} />
+              ? <ExpressiveRobotModel motion={motion} lively={lively} />
               : <RobotModel motion={motion} />}
           </Suspense>
           <ContactShadows
@@ -681,6 +684,7 @@ export const RobotAvatar = forwardRef<AvatarHandle, RobotAvatarProps>(
             blur={2.4}
             far={3}
           />
+          {lively && !interactive && <PresenterStage />}
           {interactive && (
             <OrbitControls
               target={[0, 2, 0]}

@@ -17,6 +17,7 @@ const RealtimeConversation = React.lazy(() => import('./RealtimeConversation'));
  * - "…/#demo": hands-free showcase — Kiwi plays a sample conversation by itself,
  *   with the child's answers shown on screen (no microphone needed).
  * - "…/#scripted": the interactive scripted robot (mic or typing).
+ * - "…/#track-live": the same Realtime conversation, limited to the AI track facts.
  * - "…/#live": Gemini audio turns (BETA); falls back to the scripted robot if
  *   unavailable.
  */
@@ -67,7 +68,7 @@ export const RobotRoom: React.FC = () => {
       <div className={realtimeDemo ? 'kiwi-room-mount' : 'mx-auto w-full max-w-md'}>
         {showcase ? (
           <MascotConversation height={avatarHeight} autoStart bare demo />
-        ) : realtimeDemo ? <RealtimeConversation /> : mode === 'live' ? (
+        ) : realtimeDemo ? <RealtimeConversation guide={routeIs('track-live') ? 'track' : undefined} /> : mode === 'live' ? (
           <TalkConversation
             height={avatarHeight}
             bare

@@ -5,6 +5,8 @@ Kiwi is a standalone conversational 3D robot with voice, captions, facial expres
 ## Experiences
 
 - `/`, `/#robot`, `/#realtime`: natural conversation using OpenAI Realtime. Start explicitly to request microphone access. Supports Hebrew, Arabic, English and Russian.
+- `/#track`: Kiwi answers questions about the AI track (מסלול AI) at Ironi A, Haifa, by voice, typing or question buttons. Answers are fixed and recorded, so it needs no API key or call allowance. See [AI track guide](docs/TRACK_GUIDE.md).
+- `/#track-live`: the OpenAI Realtime conversation limited to the same track facts (adult evaluation, uses the call allowance).
 - `/#scripted`: the Hebrew/Arabic scripted conversation, with recorded speech and text input.
 - `/#demo`: a hands-free sample conversation, without microphone access.
 - `/#live`: the alternate Gemini audio-turn adult evaluation, with fallback to the scripted robot when unavailable. It requires explicit server enablement and a funded turn ledger.
@@ -45,6 +47,7 @@ A successful build or mocked voice test does not verify microphone permissions, 
 - `App.tsx`: robot-only routes and loading state.
 - `components/avatar/`: robot room, conversation UI, 3D models and motion.
 - `services/live/`, `api/`, `server/`: audio transport, voice personas and admission control.
+- `components/track/`, `services/track/`, `public/audio/track/`: AI track guide, its approved answers and recordings.
 - `services/dialogue/`, `public/audio/`: scripted bilingual conversation and recorded clips.
 - `public/models/`, `scripts/export-kiwi.py`: robot assets and exporter.
 - `docs/KIWI_MOTION.md`: current motion behavior and limitations.
