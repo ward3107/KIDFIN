@@ -1,0 +1,41 @@
+.track { min-height: 100dvh; background: #f3f8f8; color: #1b1450; line-height: 1.55; }
+.track *, .track *::before { box-sizing: border-box; }
+:where(.track) :where(p, h1, ul) { margin: 0; padding: 0; }
+.track-header { background: #fff; text-align: center; padding: 14px 16px 16px; border-bottom: 4px solid #19b8a6; }
+.track-header img { display: block; width: 132px; height: auto; margin: 0 auto 8px; }
+.track-header h1 { font-size: clamp(24px, 3.4vw, 38px); font-weight: 700; line-height: 1.2; text-wrap: balance; }
+.track-header p { font-size: 16px; color: #4d5168; margin-top: 4px; }
+.track-main { max-width: 1160px; margin: 0 auto; padding: 24px 20px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 32px; align-items: start; }
+.track-robot { height: min(56dvh, 520px); border-radius: 24px; overflow: hidden; background: linear-gradient(160deg, #d9f3ef, #e4e0fa); }
+.track .kiwi-avatar-fallback { height: 100%; display: grid; place-items: center; font-size: 110px; }
+.track-talk { display: grid; gap: 18px; min-width: 0; }
+.track-answer { display: grid; gap: 10px; }
+.track-asked { justify-self: start; background: #1b1450; color: #fff; border-radius: 16px; padding: 6px 14px; font-size: 16px; overflow-wrap: anywhere; max-width: 100%; }
+.track-reply { background: #fff; border-radius: 20px; padding: 18px 20px; font-size: clamp(18px, 1.8vw, 21px); min-height: 92px; }
+:where(.track) button { font: inherit; cursor: pointer; min-height: 44px; border: 0; border-radius: 14px; }
+.track button:focus-visible, .track input:focus-visible, .track a:focus-visible { outline: 3px solid #5145a5; outline-offset: 2px; }
+.track-sound { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.track-sound button { display: inline-flex; align-items: center; gap: 6px; background: none; color: #3a3478; font-size: 15px; padding: 0 6px; }
+.track-ask { display: flex; flex-wrap: wrap; gap: 10px; }
+.track-mic { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: #ffd23f; color: #1b1450; font-weight: 700; padding: 0 20px; min-height: 52px; flex: 0 1 auto; }
+.track-mic[data-listening="true"] { background: #b3264a; color: #fff; }
+.track-type { display: flex; flex: 1 1 240px; min-width: 0; background: #fff; border: 2px solid #8f8bb8; border-radius: 14px; }
+.track-type input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 17px; color: inherit; padding: 0 14px; border-radius: 12px; }
+.track-type input::placeholder { color: #5f5c7c; }
+.track-type button { width: 48px; display: grid; place-items: center; background: none; color: #3a3478; }
+.track-type svg { transform: scaleX(-1); }
+.track-error { background: #fff1d1; color: #744723; border-radius: 12px; padding: 10px 14px; font-size: 16px; }
+.track-questions { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; }
+.track-questions button { background: #d8f0ec; color: #0b4a43; font-size: 16px; font-weight: 500; padding: 8px 16px; }
+.track-questions button:hover { background: #bfe6df; }
+.track-questions .track-all { background: none; color: #3a3478; text-decoration: underline; text-underline-offset: 4px; }
+.track-live { color: #3a3478; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; }
+.track-note { max-width: 720px; margin: 0 auto; padding: 0 20px; font-size: 14px; color: #4d5168; text-align: center; }
+@media (max-width: 760px) {
+  .track-header { padding: 10px 16px 12px; }
+  .track-header img { width: 96px; margin-bottom: 4px; }
+  .track-main { grid-template-columns: minmax(0, 1fr); padding: 14px 16px 20px; gap: 14px; }
+  .track-robot { height: 30dvh; min-height: 200px; }
+  .track-reply { min-height: 0; padding: 14px 16px; }
+  .track-mic { flex: 1 1 100%; }
+}

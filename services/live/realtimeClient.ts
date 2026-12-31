@@ -3,6 +3,8 @@ import type { RealtimeLanguage } from './realtimePersona';
 import { parseReplyOptions, wereChoicesSpoken, type ReplyOption } from './replyOptions';
 
 export type { RealtimeLanguage };
+/** Selects a server-owned persona; omitted for Kiwi's general conversation. */
+export type KiwiGuide = 'track';
 export type VoicePhase = 'idle' | 'connecting' | 'listening' | 'thinking' | 'speaking';
 export interface VoiceEvents {
   phase: (phase: VoicePhase) => void;
@@ -53,7 +55,7 @@ export class KiwiRealtime {
 
   constructor(private events: VoiceEvents) {}
 
-  async start(lang: RealtimeLanguage, sink: LiveAudioSink | null) {
+  async start(lang: RealtimeLanguage, sink: LiveAudioSink | null, guide?: KiwiGuide) {
     this.events.phase('connecting');
     try {
       if (!navigator.mediaDevices?.getUserMedia || typeof RTCPeerConnection === 'undefined') throw new Error('unsupported');
@@ -119,7 +121,7 @@ export class KiwiRealtime {
         method: 'POST', signal: this.abort.signal,
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sdp: offer.sdp, lang, micProfile }),
+        body: JSON.stringify({ sdp: offer.sdp, lang, micProfile, guide }),
       });
       if (!response.ok) {
         const error = await response.json().catch(() => ({}));

@@ -1,5 +1,6 @@
 import { inspectRealtime, reserveRealtime } from '../server/realtimeAdmission';
 import { realtimeInstructions, type RealtimeLanguage } from '../services/live/realtimePersona';
+import { trackInstructions } from '../services/track/persona';
 
 export const config = { runtime: 'edge' };
 
@@ -51,11 +52,13 @@ export default async function handler(req: Request): Promise<Response> {
     for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
     const payload = JSON.parse(new TextDecoder().decode(bytes));
     if (typeof payload.sdp !== 'string' || !payload.sdp.startsWith('v=0') || payload.sdp.length > 32_000 || !['he', 'ar', 'en', 'ru'].includes(payload.lang)) return json('bad_request', 400);
+    // Only a known guide name is accepted; its instructions stay on the server.
+    if (payload.guide !== undefined && payload.guide !== 'track') return json('bad_request', 400);
     const language = payload.lang as RealtimeLanguage;
     const micProfile = payload.micProfile === 'near_field' ? 'near_field' : 'far_field';
     const session = {
       type: 'realtime', model: process.env.OPENAI_REALTIME_MODEL || 'gpt-realtime-2.1',
-      instructions: realtimeInstructions(language),
+      instructions: payload.guide === 'track' ? trackInstructions(language) : realtimeInstructions(language),
       output_modalities: ['audio'], max_output_tokens: 420,
       tools: [{
         type: 'function',

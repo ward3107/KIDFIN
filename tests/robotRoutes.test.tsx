@@ -7,9 +7,9 @@ import '../i18n';
 const { endSession } = vi.hoisted(() => ({ endSession: vi.fn() }));
 
 vi.mock('../components/avatar/RealtimeConversation', () => ({
-  default: function RealtimeRobot() {
+  default: function RealtimeRobot({ guide }: { guide?: string }) {
     useEffect(() => endSession, []);
-    return <div>Realtime robot</div>;
+    return <div>{guide ? `Realtime ${guide}` : 'Realtime robot'}</div>;
   },
 }));
 vi.mock('../components/avatar/MascotConversation', () => ({
@@ -19,6 +19,8 @@ vi.mock('../components/avatar/TalkConversation', () => ({
   TalkConversation: () => <div>Gemini robot</div>,
 }));
 vi.mock('../components/avatar/AvatarDemo', () => ({ default: () => <div>Avatar preview</div> }));
+
+vi.mock('../components/track/TrackGuide', () => ({ default: () => <div>AI track guide</div> }));
 
 afterEach(() => {
   window.history.replaceState(null, '', '/');
@@ -30,7 +32,8 @@ describe('robot-only app', () => {
     ['', 'Realtime robot'], ['#robot', 'Realtime robot'], ['#realtime', 'Realtime robot'],
     ['#app', 'Realtime robot'], ['#/app', 'Realtime robot'], ['#unknown', 'Realtime robot'],
     ['#avatar', 'Avatar preview'], ['#scripted', 'Scripted robot'],
-    ['#demo', 'Robot showcase'], ['#live', 'Gemini robot'],
+    ['#demo', 'Robot showcase'],
+    ['#track', 'AI track guide'], ['#/track', 'AI track guide'], ['#track-live', 'Realtime track'], ['#live', 'Gemini robot'],
   ])('opens %s as %s without the retired app shortcut', async (hash, experience) => {
     window.history.replaceState(null, '', `/${hash}`);
     render(<App />);
