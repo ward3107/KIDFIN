@@ -4,9 +4,14 @@ import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import type { AvatarMotionState } from './RobotAvatar';
 import { motionPose } from './conversationMotion';
+import { livelyPose } from './livelyMotion';
 import { normalizeRigNodeName } from './rigNames';
 
-export function ExpressiveRobotModel({ motion }: { motion: React.MutableRefObject<AvatarMotionState> }) {
+export function ExpressiveRobotModel({ motion, lively = false }: {
+  motion: React.MutableRefObject<AvatarMotionState>;
+  /** Large presenter gestures instead of the calm conversational ones. */
+  lively?: boolean;
+}) {
   const { scene } = useGLTF('/models/kiwi-expressive.glb');
   const rig = useMemo(() => {
     const model = scene.clone(true);
@@ -98,7 +103,7 @@ export function ExpressiveRobotModel({ motion }: { motion: React.MutableRefObjec
       reduced: state.reducedMotion,
       gesture: state.gesture ? { name: state.gesture.name, age: time - state.gesture.start } : null,
     }, time);
-    const bodyAlpha = 1 - Math.exp(-4 * Math.min(delta, 0.1));
+    const bodyAlpha = 1 - Math.exp(-(lively ? 9 : 4) * Math.min(delta, 0.1));
     const faceAlpha = 1 - Math.exp(-12 * Math.min(delta, 0.1));
     const rotate = (name: string, axis: 'x' | 'y' | 'z', value: number) => {
       const object = rig.nodes.get(name);
@@ -115,35 +120,53 @@ export function ExpressiveRobotModel({ motion }: { motion: React.MutableRefObjec
       );
     };
 
-    // Blender's Y axis becomes negative Z in the exported Y-up model.
-    rotate('KIWI_Shoulder_L', 'z', -pose.left);
-    rotate('KIWI_Shoulder_R', 'z', pose.right);
-    rotate('KIWI_Shoulder_L', 'x', pose.armForward);
-    rotate('KIWI_Shoulder_R', 'x', pose.armForward);
-    rotate('KIWI_Elbow_pivot_L', 'z', pose.elbowLeft);
-    rotate('KIWI_Elbow_pivot_R', 'z', -pose.elbowRight);
-    rotate('KIWI_Wrist_pivot_L', 'z', pose.wristLeft);
-    rotate('KIWI_Wrist_pivot_R', 'z', -pose.wristRight);
-    rotate('KIWI_Wrist_pivot_L', 'x', pose.wristLeft * 0.45);
-    rotate('KIWI_Wrist_pivot_R', 'x', pose.wristRight * 0.45);
-    // Side-to-side hip rotation is visible from the front; a smaller forward
-    // component adds a natural weight shift instead of a marching motion.
-    rotate('KIWI_Leg_pivot_L', 'z', pose.legLeft * 0.95);
-    rotate('KIWI_Leg_pivot_R', 'z', pose.legRight * 0.95);
-    rotate('KIWI_Leg_pivot_L', 'x', pose.legLeft * 0.62);
-    rotate('KIWI_Leg_pivot_R', 'x', pose.legRight * 0.62);
-    move('KIWI_Leg_pivot_L', 'y', pose.liftLeft);
-    move('KIWI_Leg_pivot_R', 'y', pose.liftRight);
-    rotate('KIWI_Head_pivot', 'x', pose.nod);
-    rotate('KIWI_Head_pivot', 'y', pose.turn);
-    rotate('KIWI_Head_pivot', 'z', -pose.tilt);
+    if (lively) {
+      const waving = state.gesture?.name === 'wave' ? time - state.gesture.start : null;
+      const body = livelyPose(state.phase, time, waving, state.reducedMotion);
+      for (const [side, arm, sign] of [['L', body.left, -1], ['R', body.right, 1]] as const) {
+        rotate(`KIWI_Shoulder_${side}`, 'z', sign * arm.out);
+        rotate(`KIWI_Shoulder_${side}`, 'x', -arm.fwd);
+        rotate(`KIWI_Elbow_pivot_${side}`, 'z', sign * arm.bend);
+        rotate(`KIWI_Elbow_pivot_${side}`, 'x', -arm.lift);
+        rotate(`KIWI_Wrist_pivot_${side}`, 'z', sign * arm.wrist);
+      }
+      rotate('KIWI_Head_pivot', 'x', body.nod);
+      rotate('KIWI_Head_pivot', 'y', body.turn);
+      rotate('KIWI_Head_pivot', 'z', -body.tilt);
+      rig.model.rotation.y = THREE.MathUtils.lerp(rig.model.rotation.y, body.turn * 0.8, bodyAlpha);
+      rig.model.rotation.z = THREE.MathUtils.lerp(rig.model.rotation.z, -body.lean, bodyAlpha);
+      rig.model.position.y = THREE.MathUtils.lerp(rig.model.position.y, Math.max(0, body.bob), bodyAlpha);
+    } else {
+      // Blender's Y axis becomes negative Z in the exported Y-up model.
+      rotate('KIWI_Shoulder_L', 'z', -pose.left);
+      rotate('KIWI_Shoulder_R', 'z', pose.right);
+      rotate('KIWI_Shoulder_L', 'x', pose.armForward);
+      rotate('KIWI_Shoulder_R', 'x', pose.armForward);
+      rotate('KIWI_Elbow_pivot_L', 'z', pose.elbowLeft);
+      rotate('KIWI_Elbow_pivot_R', 'z', -pose.elbowRight);
+      rotate('KIWI_Wrist_pivot_L', 'z', pose.wristLeft);
+      rotate('KIWI_Wrist_pivot_R', 'z', -pose.wristRight);
+      rotate('KIWI_Wrist_pivot_L', 'x', pose.wristLeft * 0.45);
+      rotate('KIWI_Wrist_pivot_R', 'x', pose.wristRight * 0.45);
+      // Side-to-side hip rotation is visible from the front; a smaller forward
+      // component adds a natural weight shift instead of a marching motion.
+      rotate('KIWI_Leg_pivot_L', 'z', pose.legLeft * 0.95);
+      rotate('KIWI_Leg_pivot_R', 'z', pose.legRight * 0.95);
+      rotate('KIWI_Leg_pivot_L', 'x', pose.legLeft * 0.62);
+      rotate('KIWI_Leg_pivot_R', 'x', pose.legRight * 0.62);
+      move('KIWI_Leg_pivot_L', 'y', pose.liftLeft);
+      move('KIWI_Leg_pivot_R', 'y', pose.liftRight);
+      rotate('KIWI_Head_pivot', 'x', pose.nod);
+      rotate('KIWI_Head_pivot', 'y', pose.turn);
+      rotate('KIWI_Head_pivot', 'z', -pose.tilt);
 
-    const torso = rig.nodes.get('KIWI_Torso');
-    if (torso) {
-      const rest = rig.rests.get(torso)!;
-      torso.position.y = THREE.MathUtils.lerp(torso.position.y, rest.position.y + pose.bob, bodyAlpha);
-      torso.position.x = THREE.MathUtils.lerp(torso.position.x, rest.position.x + pose.sway * 0.32, bodyAlpha);
-      torso.rotation.z = THREE.MathUtils.lerp(torso.rotation.z, rest.rotation.z - pose.sway, bodyAlpha);
+      const torso = rig.nodes.get('KIWI_Torso');
+      if (torso) {
+        const rest = rig.rests.get(torso)!;
+        torso.position.y = THREE.MathUtils.lerp(torso.position.y, rest.position.y + pose.bob, bodyAlpha);
+        torso.position.x = THREE.MathUtils.lerp(torso.position.x, rest.position.x + pose.sway * 0.32, bodyAlpha);
+        torso.rotation.z = THREE.MathUtils.lerp(torso.rotation.z, rest.rotation.z - pose.sway, bodyAlpha);
+      }
     }
     for (const name of ['KIWI_Brow_L', 'KIWI_Brow_R']) {
       const brow = rig.nodes.get(name);

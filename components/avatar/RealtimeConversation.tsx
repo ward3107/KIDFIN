@@ -235,7 +235,7 @@ export default function RealtimeConversation({ guide }: { guide?: KiwiGuide }) {
         <div className="kiwi-avatar-space">
           <AvatarBoundary>
             <Suspense fallback={<div className="kiwi-avatar-fallback" aria-hidden="true">🤖</div>}>
-              <RobotAvatar expressive ref={avatar} height="100%" interactive />
+              <RobotAvatar expressive lively={guide === 'track'} ref={avatar} height="100%" interactive />
             </Suspense>
           </AvatarBoundary>
         </div>
